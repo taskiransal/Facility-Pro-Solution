@@ -6,9 +6,11 @@
   // Kam der Besucher per Seitenwechsel-Wisch? Dann Seite zunächst zugedeckt lassen.
   (function () {
     var wisch = false;
-    try { wisch = sessionStorage.getItem("pt") === "1"; sessionStorage.removeItem("pt"); } catch (e) {}
-    try { if (window.name === "pt") { wisch = true; window.name = ""; } } catch (e) {}
+    var rechts = false;   // Blätterrichtung: nach rechts, wenn die Zielseite im Menü rechts von der Vorseite liegt
+    try { wisch = sessionStorage.getItem("pt") === "1"; rechts = sessionStorage.getItem("ptd") === "r"; sessionStorage.removeItem("pt"); sessionStorage.removeItem("ptd"); } catch (e) {}
+    try { if (window.name === "pt" || window.name === "pt-r") { wisch = true; if (window.name === "pt-r") rechts = true; window.name = ""; } } catch (e) {}
     if (wisch) document.documentElement.classList.add("pt-cover");
+    if (wisch && rechts) document.documentElement.classList.add("pt-r");
   })();
 </script>
 <script>
