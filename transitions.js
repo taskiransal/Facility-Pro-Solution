@@ -11,10 +11,10 @@
   var COVER_MS = phone ? 400 : 520;   // Dauer bis zur Navigation (passt zu pt-leaving in style.css)
 
   // --- Blätterrichtung: Reihenfolge wie im Menü. Liegt die Zielseite rechts von der aktuellen, blättert es nach rechts, sonst nach links.
-  var ORDER = ["index.html", "leistungen.html", "ueber-uns.html", "kontakt.html", "faq.html", "impressum.html"];
+  var ORDER = ["index", "leistungen", "ueber-uns", "kontakt", "faq", "impressum"];   // ohne ".html", falls der Server die Endung weglässt
   function pageIndex(href) {
     try {
-      var name = new URL(href, location.href).pathname.split("/").pop() || "index.html";
+      var name = new URL(href, location.href).pathname.split("/").pop().replace(/\.html$/, "") || "index";
       return ORDER.indexOf(name);
     } catch (e) { return -1; }
   }
@@ -23,18 +23,22 @@
     return a !== -1 && b !== -1 && b > a;
   }
 
-  // Browser mit eigenem Seitenwechsel-Übergang: Richtung als Typ mitgeben (Klick, Zurück- und Vor-Button)
-  function tagTransition(vt, from, to) {
-    if (!vt || !vt.types || !from || !to) return;
-    vt.types.add(goesRight(from, to) ? "flip-right" : "flip-left");
+  // Richtung für die nächste Seite merken. Die neue Seite liest sie im <head> (vor dem ersten Rendern) und setzt die Klasse "pt-r".
+  function saveDir(from, to) {
+    try { sessionStorage.setItem("ptd", goesRight(from, to) ? "r" : "l"); } catch (e) {}
   }
+  // Browser mit eigenem Seitenwechsel-Übergang: gilt auch für Zurück-/Vor-Button und Tastatur
   window.addEventListener("pageswap", function (e) {
-    if (e.activation && e.activation.from && e.activation.entry) tagTransition(e.viewTransition, e.activation.from.url, e.activation.entry.url);
+    if (e.activation && e.activation.from && e.activation.entry) saveDir(e.activation.from.url, e.activation.entry.url);
   });
-  window.addEventListener("pagereveal", function (e) {
-    var act = window.navigation && navigation.activation;
-    if (act && act.from && act.entry) tagTransition(e.viewTransition, act.from.url, act.entry.url);
-  });
+  // Sicherheitsnetz (Browser ohne pageswap): Klick auf einen Seitenlink
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (a && !e.defaultPrevented) saveDir(location.href, a.href);
+  }, true);
+
+  // Klasse "pt-r" nach dem Übergang wieder entfernen (der Wisch-Ersatz macht das selbst)
+  if (!html.classList.contains("pt-cover")) setTimeout(function () { html.classList.remove("pt-r"); }, 2000);
 
   // --- Neue Seite: aufdecken, falls wir per Wisch gekommen sind
   if (html.classList.contains("pt-cover")) {
