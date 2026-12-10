@@ -435,6 +435,27 @@ a, button, .btn { touch-action: manipulation; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
 }
 
+/* ===== Blätterrichtung: Zielseite im Menü rechts von der aktuellen = nach rechts blättern (Standard ist links) ===== */
+@keyframes pt-turn-old-r {
+  from { transform: rotateY(0deg); filter: brightness(1); }
+  to   { transform: rotateY(180deg); filter: brightness(.35); }
+}
+html:active-view-transition-type(flip-right)::view-transition-old(root) {
+  transform-origin: right center;
+  animation-name: pt-turn-old-r;
+}
+
+/* Ersatz-Wisch für Browser ohne eigenen Übergang, gespiegelt */
+@keyframes pt-cover-r  { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
+@keyframes pt-reveal-r { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+html.pt-r.pt-leaving .pt-panel { transform-origin: left center; animation-name: pt-cover-r; }
+html.pt-r.pt-cover.pt-reveal .pt-panel { transform-origin: right center; animation-name: pt-reveal-r; }
+html.pt-r .pt-panel { background-image:
+    linear-gradient(270deg, rgba(0, 0, 0, .45) 0, transparent 14%),
+    radial-gradient(520px 380px at 50% 50%, rgba(14, 165, 239, .22), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(56, 189, 248, .04) 0 1px, transparent 1px 34px),
+    linear-gradient(225deg, #04182b 0%, #020d17 60%, #020a12 100%); }
+
 /* Ältere Browser ohne <dialog>: geschlossene Ansicht nie anzeigen */
 dialog:not([open]) { display: none; }
 
