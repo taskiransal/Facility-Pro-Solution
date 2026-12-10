@@ -1,4 +1,4 @@
-/* Seitenübergänge: Umblättern wie im Buch, in Richtung der Menü-Reihenfolge (Zielseite links = nach links blättern, rechts = nach rechts).
+/* Seitenübergänge: Umblättern wie im Buch, in Richtung der Menü-Reihenfolge (Zielseite rechts im Menü = Blatt nach links, Zielseite links im Menü = Blatt nach rechts).
    - Browser mit Seitenwechsel-Übergängen (@view-transition in style.css): Der Browser blättert die alte Seite selbst um,
      dieses Skript tut dann nichts.
    - Alle anderen: Ein Blatt legt sich beim Verlassen über die Seite und blättert auf der neuen Seite weg.
@@ -10,7 +10,7 @@
   var nativeFlip = typeof window.CSSViewTransitionRule !== "undefined";   // Browser blättert selbst
   var COVER_MS = phone ? 400 : 520;   // Dauer bis zur Navigation (passt zu pt-leaving in style.css)
 
-  // --- Blätterrichtung: Reihenfolge wie im Menü. Liegt die Zielseite rechts von der aktuellen, blättert es nach rechts, sonst nach links.
+  // --- Blätterrichtung: Reihenfolge wie im Menü. Liegt die Zielseite rechts von der aktuellen, blättert das Blatt nach links (wie beim Vorwärtsblättern im Buch), sonst nach rechts.
   var ORDER = ["index", "leistungen", "ueber-uns", "kontakt", "faq", "impressum"];   // ohne ".html", falls der Server die Endung weglässt
   function pageIndex(href) {
     try {
@@ -18,14 +18,14 @@
       return ORDER.indexOf(name);
     } catch (e) { return -1; }
   }
-  function goesRight(fromHref, toHref) {
+  function flipsRight(fromHref, toHref) {
     var a = pageIndex(fromHref), b = pageIndex(toHref);
-    return a !== -1 && b !== -1 && b > a;
+    return a !== -1 && b !== -1 && b < a;   // Zielseite links im Menü = Blatt nach rechts; Zielseite rechts im Menü = Blatt nach links
   }
 
   // Richtung für die nächste Seite merken. Die neue Seite liest sie im <head> (vor dem ersten Rendern) und setzt die Klasse "pt-r".
   function saveDir(from, to) {
-    try { sessionStorage.setItem("ptd", goesRight(from, to) ? "r" : "l"); } catch (e) {}
+    try { sessionStorage.setItem("ptd", flipsRight(from, to) ? "r" : "l"); } catch (e) {}
   }
   // Browser mit eigenem Seitenwechsel-Übergang: gilt auch für Zurück-/Vor-Button und Tastatur
   window.addEventListener("pageswap", function (e) {
@@ -80,7 +80,7 @@
 
     e.preventDefault();
     if (html.classList.contains("pt-leaving")) return; // Doppeltipp: nur einmal wechseln
-    var rechts = goesRight(location.href, url.href);
+    var rechts = flipsRight(location.href, url.href);
     try { sessionStorage.setItem("pt", "1"); sessionStorage.setItem("ptd", rechts ? "r" : "l"); } catch (err) {}
     window.name = rechts ? "pt-r" : "pt";
     html.classList.toggle("pt-r", rechts);
