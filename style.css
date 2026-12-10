@@ -198,25 +198,21 @@ html.pt-cover main > * { animation-delay: .4s; }
 .site-nav a { transition: color .2s ease, border-color .2s ease; }
 .site-nav a:not([aria-current]):hover { border-bottom-color: rgba(56, 189, 248, .55); }
 
-.pt { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; visibility: hidden; }
+.pt { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; visibility: hidden; perspective: 2200px; }
+.pt::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; }   /* Schatten auf der Seite darunter */
 .pt-panel {
-  position: absolute; top: -10%; bottom: -10%; left: -30vw; width: 160vw;
-  transform: translateX(-100%) skewX(-16deg);
+  position: absolute; inset: 0;
+  transform-origin: left center;
   background:
+    linear-gradient(90deg, rgba(0, 0, 0, .45) 0, transparent 14%),
     radial-gradient(520px 380px at 50% 50%, rgba(14, 165, 239, .22), transparent 70%),
-    repeating-linear-gradient(118deg, rgba(56, 189, 248, .05) 0 1px, transparent 1px 54px),
+    repeating-linear-gradient(0deg, rgba(56, 189, 248, .04) 0 1px, transparent 1px 34px),
     linear-gradient(135deg, #04182b 0%, #020d17 60%, #020a12 100%);
+  box-shadow: 0 0 70px rgba(0, 0, 0, .75);
 }
-.pt-edge {
-  position: absolute; top: 0; bottom: 0; width: 22px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
-  box-shadow: 0 0 46px 8px rgba(14, 165, 239, .55);
-}
-.pt-edge::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; background: #d8f1ff; opacity: .85; }
-.pt-edge-r { right: -22px; }
-.pt-edge-r::after { left: -16px; }
-.pt-edge-l { left: -22px; }
-.pt-edge-l::after { right: -16px; }
+.pt-edge { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent-strong); box-shadow: 0 0 22px 3px rgba(14, 165, 239, .55); }
+.pt-edge-r { right: 0; }
+.pt-edge-l { left: 0; }
 
 .pt-mark { position: absolute; left: 50%; top: 50%; width: clamp(130px, 20vw, 190px); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; }
 .pt-logo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 60px rgba(14, 165, 239, .45); }
@@ -226,23 +222,28 @@ html.pt-cover main > * { animation-delay: .4s; }
   animation: pt-spin .9s linear infinite;
 }
 
-@keyframes pt-cover  { from { transform: translateX(-100%) skewX(-16deg); } to { transform: translateX(0) skewX(-16deg); } }
-@keyframes pt-reveal { from { transform: translateX(0) skewX(-16deg); } to { transform: translateX(100%) skewX(-16deg); } }
+/* Blatt klappt von rechts über die Seite (Angel rechts) und blättert auf der neuen Seite nach links weg (Angel links) */
+@keyframes pt-cover  { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+@keyframes pt-reveal { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes pt-shade-in  { from { opacity: 0; } to { opacity: .55; } }
+@keyframes pt-shade-out { from { opacity: .55; } to { opacity: 0; } }
 @keyframes pt-mark-in  { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 @keyframes pt-mark-out { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.18); } }
 @keyframes pt-spin { to { transform: rotate(360deg); } }
 
-/* Beim Verlassen: Wisch deckt die Seite zu, Logo erscheint */
+/* Beim Verlassen: Blatt legt sich über die Seite, Logo erscheint */
 html.pt-leaving .pt { visibility: visible; }
-html.pt-leaving .pt-panel { animation: pt-cover .48s cubic-bezier(.75, 0, .25, 1) forwards; }
-html.pt-leaving .pt-mark { animation: pt-mark-in .32s .28s cubic-bezier(.2, .8, .2, 1) forwards; }
+html.pt-leaving .pt::before { animation: pt-shade-in .45s ease forwards; }
+html.pt-leaving .pt-panel { transform-origin: right center; animation: pt-cover .45s cubic-bezier(.4, 0, .2, 1) forwards; }
+html.pt-leaving .pt-mark { animation: pt-mark-in .32s .26s cubic-bezier(.2, .8, .2, 1) forwards; }
 
-/* Auf der neuen Seite: erst zugedeckt, dann Wisch nach rechts weg */
+/* Auf der neuen Seite: erst zugedeckt, dann blättert das Blatt nach links weg */
 html.pt-cover .pt { visibility: visible; }
-html.pt-cover .pt-panel { transform: translateX(0) skewX(-16deg); }
+html.pt-cover .pt::before { opacity: .55; }
 html.pt-cover .pt-mark { opacity: 1; }
-html.pt-cover.pt-reveal .pt-panel { animation: pt-reveal .58s cubic-bezier(.75, 0, .25, 1) forwards; }
-html.pt-cover.pt-reveal .pt-mark { animation: pt-mark-out .3s ease forwards; }
+html.pt-cover.pt-reveal .pt::before { animation: pt-shade-out .85s ease forwards; }
+html.pt-cover.pt-reveal .pt-panel { transform-origin: left center; animation: pt-reveal .85s cubic-bezier(.65, .05, .3, 1) forwards; }
+html.pt-cover.pt-reveal .pt-mark { animation: pt-mark-out .25s ease forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   main > *, html.pt-cover main > * { animation: none; }
@@ -402,6 +403,38 @@ button.btn { font-family: inherit; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(56, 189, 248, .18); }
 a, button, .btn { touch-action: manipulation; }
 
+/* Umblättern wie im Buch: Die alte Seite klappt um die linke Kante nach links weg, darunter liegt schon die neue Seite */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  @supports (view-transition-name: none) {
+    main > *, html.pt-cover main > * { animation: none; }
+  }
+}
+::view-transition { background: #020d17; }
+::view-transition-image-pair(root) { perspective: 2400px; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: .9s; animation-fill-mode: both; mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 2; transform-origin: left center;
+  animation-name: pt-turn-old; animation-timing-function: cubic-bezier(.65, .05, .3, 1);
+}
+::view-transition-new(root) {
+  z-index: 1;
+  animation-name: pt-turn-new; animation-timing-function: cubic-bezier(.65, .05, .3, 1);
+}
+@keyframes pt-turn-old {
+  from { transform: rotateY(0deg); filter: brightness(1); }
+  to   { transform: rotateY(-180deg); filter: brightness(.35); }
+}
+@keyframes pt-turn-new {
+  from { transform: scale(.97); filter: brightness(.4); }
+  to   { transform: scale(1); filter: brightness(1); }
+}
+@media (max-width: 620px) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
+}
+
 /* Ältere Browser ohne <dialog>: geschlossene Ansicht nie anzeigen */
 dialog:not([open]) { display: none; }
 
@@ -422,7 +455,7 @@ html.pt-cover .pt, html.pt-leaving .pt { animation: pt-failsafe 0s 3.5s forwards
   /* Kürzerer, leichterer Wisch */
   html.pt-leaving .pt-panel { animation-duration: .36s; }
   html.pt-leaving .pt-mark { animation-delay: .2s; }
-  html.pt-cover.pt-reveal .pt-panel { animation-duration: .42s; }
+  html.pt-cover.pt-reveal .pt-panel, html.pt-cover.pt-reveal .pt::before { animation-duration: .65s; }
 }
 
 /* ===== Willkommens-Bildschirm mit Ton (einmal pro Besuch) ===== */
