@@ -1,4 +1,4 @@
-/* Seitenübergänge: Umblättern wie im Buch.
+/* Seitenübergänge: Umblättern wie im Buch, in Richtung der Menü-Reihenfolge (Zielseite links = nach links blättern, rechts = nach rechts).
    - Browser mit Seitenwechsel-Übergängen (@view-transition in style.css): Der Browser blättert die alte Seite selbst um,
      dieses Skript tut dann nichts.
    - Alle anderen: Ein Blatt legt sich beim Verlassen über die Seite und blättert auf der neuen Seite weg.
@@ -10,6 +10,32 @@
   var nativeFlip = typeof window.CSSViewTransitionRule !== "undefined";   // Browser blättert selbst
   var COVER_MS = phone ? 400 : 520;   // Dauer bis zur Navigation (passt zu pt-leaving in style.css)
 
+  // --- Blätterrichtung: Reihenfolge wie im Menü. Liegt die Zielseite rechts von der aktuellen, blättert es nach rechts, sonst nach links.
+  var ORDER = ["index.html", "leistungen.html", "ueber-uns.html", "kontakt.html", "faq.html", "impressum.html"];
+  function pageIndex(href) {
+    try {
+      var name = new URL(href, location.href).pathname.split("/").pop() || "index.html";
+      return ORDER.indexOf(name);
+    } catch (e) { return -1; }
+  }
+  function goesRight(fromHref, toHref) {
+    var a = pageIndex(fromHref), b = pageIndex(toHref);
+    return a !== -1 && b !== -1 && b > a;
+  }
+
+  // Browser mit eigenem Seitenwechsel-Übergang: Richtung als Typ mitgeben (Klick, Zurück- und Vor-Button)
+  function tagTransition(vt, from, to) {
+    if (!vt || !vt.types || !from || !to) return;
+    vt.types.add(goesRight(from, to) ? "flip-right" : "flip-left");
+  }
+  window.addEventListener("pageswap", function (e) {
+    if (e.activation && e.activation.from && e.activation.entry) tagTransition(e.viewTransition, e.activation.from.url, e.activation.entry.url);
+  });
+  window.addEventListener("pagereveal", function (e) {
+    var act = window.navigation && navigation.activation;
+    if (act && act.from && act.entry) tagTransition(e.viewTransition, act.from.url, act.entry.url);
+  });
+
   // --- Neue Seite: aufdecken, falls wir per Wisch gekommen sind
   if (html.classList.contains("pt-cover")) {
     var started = false;
@@ -19,7 +45,7 @@
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           html.classList.add("pt-reveal");
-          setTimeout(function () { html.classList.remove("pt-cover", "pt-reveal"); }, 1000);
+          setTimeout(function () { html.classList.remove("pt-cover", "pt-reveal", "pt-r"); }, 1000);
         });
       });
     };
@@ -50,16 +76,18 @@
 
     e.preventDefault();
     if (html.classList.contains("pt-leaving")) return; // Doppeltipp: nur einmal wechseln
-    try { sessionStorage.setItem("pt", "1"); } catch (err) {}
-    window.name = "pt";
+    var rechts = goesRight(location.href, url.href);
+    try { sessionStorage.setItem("pt", "1"); sessionStorage.setItem("ptd", rechts ? "r" : "l"); } catch (err) {}
+    window.name = rechts ? "pt-r" : "pt";
+    html.classList.toggle("pt-r", rechts);
     html.classList.add("pt-leaving");
     setTimeout(function () { location.href = url.href; }, COVER_MS);
     // Notausgang: klappt der Seitenwechsel nicht (z. B. kein Netz), Wisch wieder wegnehmen
-    setTimeout(function () { html.classList.remove("pt-leaving"); }, COVER_MS + 4000);
+    setTimeout(function () { html.classList.remove("pt-leaving", "pt-r"); }, COVER_MS + 4000);
   });
 
   // Zurück-Button (Seite aus dem Cache): Wisch nicht stehen lassen
   window.addEventListener("pageshow", function (e) {
-    if (e.persisted) html.classList.remove("pt-leaving", "pt-cover", "pt-reveal");
+    if (e.persisted) html.classList.remove("pt-leaving", "pt-cover", "pt-reveal", "pt-r");
   });
 })();
