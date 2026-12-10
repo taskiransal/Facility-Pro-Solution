@@ -404,9 +404,9 @@ button.btn { font-family: inherit; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(56, 189, 248, .18); }
 a, button, .btn { touch-action: manipulation; }
 
-/* Umblättern wie im Buch: Die NEUE Seite blättert über die alte Seite herein, die alte bleibt liegen und wird dunkler.
-   Standard (Zielseite im Menü rechts): Das Blatt kommt von rechts und legt sich nach links (Angel rechts).
-   Mit Klasse pt-r (Zielseite im Menü links): Das Blatt kommt von links und legt sich nach rechts (Angel links). */
+/* Umblättern wie im Buch, je nach Richtung im Menü:
+   Vorwärts (Zielseite rechts): Die NEUE Seite wird hingeblättert. Sie kommt von rechts und legt sich nach links über die alte Seite (Angel rechts).
+   Zurück (Klasse pt-r, Zielseite links): Die ALTE Seite wird weggeblättert. Sie klappt nach rechts weg, die neue Seite liegt schon darunter (Angel rechts). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   @supports (view-transition-name: none) {
@@ -419,9 +419,9 @@ a, button, .btn { touch-action: manipulation; }
   animation-duration: .9s; animation-fill-mode: both; mix-blend-mode: normal;
   animation-timing-function: cubic-bezier(.45, .05, .25, 1);
 }
+/* Vorwärts: neue Seite blättert herein */
 ::view-transition-old(root) { z-index: 1; animation-name: pt-hold-old; }
 ::view-transition-new(root) { z-index: 2; transform-origin: right center; animation-name: pt-turn-in; }
-html.pt-r::view-transition-new(root) { transform-origin: left center; animation-name: pt-turn-in-r; }
 @keyframes pt-hold-old {
   from { filter: brightness(1); }
   to   { filter: brightness(.35); }
@@ -430,23 +430,31 @@ html.pt-r::view-transition-new(root) { transform-origin: left center; animation-
   from { transform: rotateY(180deg); filter: brightness(.55); }
   to   { transform: rotateY(0deg); filter: brightness(1); }
 }
-@keyframes pt-turn-in-r {
-  from { transform: rotateY(-180deg); filter: brightness(.55); }
-  to   { transform: rotateY(0deg); filter: brightness(1); }
+/* Zurück: alte Seite blättert weg */
+html.pt-r::view-transition-old(root) { z-index: 2; transform-origin: right center; animation-name: pt-turn-away; }
+html.pt-r::view-transition-new(root) { z-index: 1; transform-origin: center center; animation-name: pt-show-new; }
+@keyframes pt-turn-away {
+  from { transform: rotateY(0deg); filter: brightness(1); }
+  to   { transform: rotateY(180deg); filter: brightness(.35); }
+}
+@keyframes pt-show-new {
+  from { transform: scale(.97); filter: brightness(.4); }
+  to   { transform: scale(1); filter: brightness(1); }
 }
 @media (max-width: 620px) {
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
 }
 
-/* Ersatz-Einblättern (Browser ohne eigenen Übergang): Die neue Seite wartet seitlich außerhalb und blättert herein */
+/* Ersatz-Hereinblättern (vorwärts, Browser ohne eigenen Übergang): Die neue Seite wartet seitlich außerhalb und blättert herein */
 html.pt-cover { perspective: 2400px; perspective-origin: 50% 50vh; overflow: hidden; background: #020d17; }
-html.pt-cover .pt { display: none; }
+html.pt-cover .pt, html.pt-r.pt-leaving .pt { display: none; }
 html.pt-cover body { transform-origin: right center; transform: rotateY(180deg); animation: pt-body-failsafe 0s 3.5s forwards; }
-html.pt-r.pt-cover body { transform-origin: left center; transform: rotateY(-180deg); }
 html.pt-cover.pt-reveal body { animation: pt-body-in .85s cubic-bezier(.45, .05, .25, 1) forwards; }
-html.pt-r.pt-cover.pt-reveal body { animation-name: pt-body-in-r; }
 @keyframes pt-body-in   { from { transform: rotateY(180deg); }  to { transform: rotateY(0deg); } }
-@keyframes pt-body-in-r { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
+/* Ersatz-Wegblättern (zurück, Browser ohne eigenen Übergang): Die alte Seite klappt nach rechts weg, die neue erscheint danach sofort */
+html.pt-r.pt-leaving { perspective: 2400px; perspective-origin: 50% 50vh; overflow: hidden; background: #020d17; }
+html.pt-r.pt-leaving body { transform-origin: right center; animation: pt-body-away .4s cubic-bezier(.45, .05, .25, 1) forwards; }
+@keyframes pt-body-away { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
 @keyframes pt-body-failsafe { to { transform: none; } }   /* Notausgang: Seite erscheint auch ohne Skript nach 3,5 s */
 @media (prefers-reduced-motion: reduce) {
   html.pt-cover body { transform: none; animation: none; }
