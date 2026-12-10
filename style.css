@@ -595,3 +595,44 @@ html.wl-show.wl-closing .wl { animation: wl-out .6s ease forwards; }
 .page h1 { margin: 0 0 .5rem; font-size: clamp(1.9rem, 4.4vw, 2.5rem); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
 h1 .eyebrow { display: block; margin: 0 0 .6rem; font-size: .75rem; line-height: 1.4; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 @media (max-width: 620px) { h1 .eyebrow { font-size: .82rem; } }
+
+/* ===== Leistungen: Boxen wie auf dem Flyer (Neon-Rahmen, Symbol, Haken-Liste links, Bild rechts mit weichem Übergang) ===== */
+.svc-list { display: grid; gap: 1.4rem; }
+.svc {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  min-height: 11.5rem; overflow: hidden; border-radius: 20px;
+  border: 1.5px solid rgba(56, 189, 248, .6);
+  background: linear-gradient(160deg, rgba(8, 30, 56, .96) 0%, rgba(3, 14, 28, .98) 100%);
+  box-shadow: 0 0 0 1px rgba(14, 165, 239, .14), 0 0 28px -8px rgba(14, 165, 239, .6), inset 0 0 34px -14px rgba(14, 165, 239, .45);
+}
+.svc-body { position: relative; z-index: 1; padding: 1.35rem 1.2rem 1.35rem 1.6rem; }
+.svc-head { display: flex; align-items: center; gap: .9rem; margin: 0 0 .9rem; }
+.svc-ico {
+  flex: none; width: 2.5rem; height: 2.5rem; fill: none; stroke: #eaf6ff; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(56, 189, 248, .6));
+}
+.svc h3 { margin: 0; color: #fff; font-size: clamp(1.02rem, 2.3vw, 1.3rem); font-weight: 800; line-height: 1.2; letter-spacing: .01em; text-transform: uppercase; }
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { position: relative; margin: 0 0 .32rem; padding-left: 1.7rem; font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.checks li::before {
+  content: ""; position: absolute; left: 0; top: .12em; width: 1.15rem; height: 1.15rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, .7));
+}
+.checks li.more { color: var(--muted); font-weight: 500; }
+.checks li.more::before { display: none; }
+.svc-media { position: relative; min-height: 100%; }
+.svc-media img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 22%, #000 48%);
+  mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 22%, #000 48%);
+}
+@media (max-width: 700px) {
+  .svc { grid-template-columns: 1fr; border-radius: 16px; }
+  .svc-media { order: -1; min-height: 9.5rem; }
+  .svc-media img {
+    -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  }
+  .svc-body { padding: .2rem 1.2rem 1.3rem; margin-top: -1.2rem; }
+}
