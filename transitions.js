@@ -1,7 +1,9 @@
-/* Seitenübergänge: Umblättern wie im Buch, in Richtung der Menü-Reihenfolge (Zielseite rechts im Menü = Blatt nach links, Zielseite links im Menü = Blatt nach rechts).
-   - Browser mit Seitenwechsel-Übergängen (@view-transition in style.css): Der Browser blättert die alte Seite selbst um,
-     dieses Skript tut dann nichts.
-   - Alle anderen: Ein Blatt legt sich beim Verlassen über die Seite und blättert auf der neuen Seite weg.
+/* Seitenübergänge: Hereinblättern wie im Buch. Die neue Seite legt sich über die alte Seite, die alte bleibt liegen.
+   Richtung nach Menü-Reihenfolge: Zielseite rechts im Menü = Blatt kommt von rechts und legt sich nach links,
+   Zielseite links im Menü = Blatt kommt von links und legt sich nach rechts.
+   - Browser mit Seitenwechsel-Übergängen (@view-transition in style.css): Der Browser macht die Animation selbst,
+     dieses Skript liefert nur die Richtung (Klasse "pt-r" auf <html>).
+   - Alle anderen: Die alte Seite wird abgedunkelt, die neue Seite blättert dann selbst herein.
      Merkt sich den Wechsel über sessionStorage bzw. window.name. */
 (function () {
   var html = document.documentElement;
