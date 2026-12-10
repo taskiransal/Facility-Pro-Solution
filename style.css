@@ -440,7 +440,7 @@ a, button, .btn { touch-action: manipulation; }
   from { transform: rotateY(0deg); filter: brightness(1); }
   to   { transform: rotateY(180deg); filter: brightness(.35); }
 }
-html:active-view-transition-type(flip-right)::view-transition-old(root) {
+html.pt-r::view-transition-old(root) {
   transform-origin: right center;
   animation-name: pt-turn-old-r;
 }
