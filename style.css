@@ -211,6 +211,7 @@ html.pt-cover main > * { animation-delay: .4s; }
   box-shadow: 0 0 70px rgba(0, 0, 0, .75);
 }
 .pt-edge { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent-strong); box-shadow: 0 0 22px 3px rgba(14, 165, 239, .55); }
+.pt-edge { display: none; }
 .pt-edge-r { right: 0; }
 .pt-edge-l { left: 0; }
 
@@ -222,9 +223,9 @@ html.pt-cover main > * { animation-delay: .4s; }
   animation: pt-spin .9s linear infinite;
 }
 
-/* Blatt klappt von rechts über die Seite (Angel rechts) und blättert auf der neuen Seite nach links weg (Angel links) */
-@keyframes pt-cover  { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
-@keyframes pt-reveal { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+/* Ersatz für Browser ohne eigenen Seitenwechsel-Übergang: alte Seite wird abgedunkelt, die neue Seite blättert dann selbst herein (siehe unten) */
+@keyframes pt-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pt-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes pt-shade-in  { from { opacity: 0; } to { opacity: .55; } }
 @keyframes pt-shade-out { from { opacity: .55; } to { opacity: 0; } }
 @keyframes pt-mark-in  { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
@@ -234,7 +235,7 @@ html.pt-cover main > * { animation-delay: .4s; }
 /* Beim Verlassen: Blatt legt sich über die Seite, Logo erscheint */
 html.pt-leaving .pt { visibility: visible; }
 html.pt-leaving .pt::before { animation: pt-shade-in .45s ease forwards; }
-html.pt-leaving .pt-panel { transform-origin: right center; animation: pt-cover .45s cubic-bezier(.4, 0, .2, 1) forwards; }
+html.pt-leaving .pt-panel { animation: pt-fade-in .4s ease forwards; }
 html.pt-leaving .pt-mark { animation: pt-mark-in .32s .26s cubic-bezier(.2, .8, .2, 1) forwards; }
 
 /* Auf der neuen Seite: erst zugedeckt, dann blättert das Blatt nach links weg */
@@ -242,7 +243,7 @@ html.pt-cover .pt { visibility: visible; }
 html.pt-cover .pt::before { opacity: .55; }
 html.pt-cover .pt-mark { opacity: 1; }
 html.pt-cover.pt-reveal .pt::before { animation: pt-shade-out .85s ease forwards; }
-html.pt-cover.pt-reveal .pt-panel { transform-origin: left center; animation: pt-reveal .85s cubic-bezier(.65, .05, .3, 1) forwards; }
+html.pt-cover.pt-reveal .pt-panel { animation: pt-fade-out .4s ease forwards; }
 html.pt-cover.pt-reveal .pt-mark { animation: pt-mark-out .25s ease forwards; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -403,7 +404,9 @@ button.btn { font-family: inherit; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(56, 189, 248, .18); }
 a, button, .btn { touch-action: manipulation; }
 
-/* Umblättern wie im Buch: Die alte Seite klappt um die linke Kante nach links weg, darunter liegt schon die neue Seite */
+/* Umblättern wie im Buch: Die NEUE Seite blättert über die alte Seite herein, die alte bleibt liegen und wird dunkler.
+   Standard (Zielseite im Menü rechts): Das Blatt kommt von rechts und legt sich nach links (Angel rechts).
+   Mit Klasse pt-r (Zielseite im Menü links): Das Blatt kommt von links und legt sich nach rechts (Angel links). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   @supports (view-transition-name: none) {
@@ -414,47 +417,41 @@ a, button, .btn { touch-action: manipulation; }
 ::view-transition-image-pair(root) { perspective: 2400px; }
 ::view-transition-old(root), ::view-transition-new(root) {
   animation-duration: .9s; animation-fill-mode: both; mix-blend-mode: normal;
+  animation-timing-function: cubic-bezier(.45, .05, .25, 1);
 }
-::view-transition-old(root) {
-  z-index: 2; transform-origin: left center;
-  animation-name: pt-turn-old; animation-timing-function: cubic-bezier(.65, .05, .3, 1);
+::view-transition-old(root) { z-index: 1; animation-name: pt-hold-old; }
+::view-transition-new(root) { z-index: 2; transform-origin: right center; animation-name: pt-turn-in; }
+html.pt-r::view-transition-new(root) { transform-origin: left center; animation-name: pt-turn-in-r; }
+@keyframes pt-hold-old {
+  from { filter: brightness(1); }
+  to   { filter: brightness(.35); }
 }
-::view-transition-new(root) {
-  z-index: 1;
-  animation-name: pt-turn-new; animation-timing-function: cubic-bezier(.65, .05, .3, 1);
+@keyframes pt-turn-in {
+  from { transform: rotateY(180deg); filter: brightness(.55); }
+  to   { transform: rotateY(0deg); filter: brightness(1); }
 }
-@keyframes pt-turn-old {
-  from { transform: rotateY(0deg); filter: brightness(1); }
-  to   { transform: rotateY(-180deg); filter: brightness(.35); }
-}
-@keyframes pt-turn-new {
-  from { transform: scale(.97); filter: brightness(.4); }
-  to   { transform: scale(1); filter: brightness(1); }
+@keyframes pt-turn-in-r {
+  from { transform: rotateY(-180deg); filter: brightness(.55); }
+  to   { transform: rotateY(0deg); filter: brightness(1); }
 }
 @media (max-width: 620px) {
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
 }
 
-/* ===== Blätterrichtung: Zielseite im Menü links von der aktuellen = Blatt nach rechts (Standard: Blatt nach links) ===== */
-@keyframes pt-turn-old-r {
-  from { transform: rotateY(0deg); filter: brightness(1); }
-  to   { transform: rotateY(180deg); filter: brightness(.35); }
+/* Ersatz-Einblättern (Browser ohne eigenen Übergang): Die neue Seite wartet seitlich außerhalb und blättert herein */
+html.pt-cover { perspective: 2400px; perspective-origin: 50% 50vh; overflow: hidden; background: #020d17; }
+html.pt-cover .pt { display: none; }
+html.pt-cover body { transform-origin: right center; transform: rotateY(180deg); animation: pt-body-failsafe 0s 3.5s forwards; }
+html.pt-r.pt-cover body { transform-origin: left center; transform: rotateY(-180deg); }
+html.pt-cover.pt-reveal body { animation: pt-body-in .85s cubic-bezier(.45, .05, .25, 1) forwards; }
+html.pt-r.pt-cover.pt-reveal body { animation-name: pt-body-in-r; }
+@keyframes pt-body-in   { from { transform: rotateY(180deg); }  to { transform: rotateY(0deg); } }
+@keyframes pt-body-in-r { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
+@keyframes pt-body-failsafe { to { transform: none; } }   /* Notausgang: Seite erscheint auch ohne Skript nach 3,5 s */
+@media (prefers-reduced-motion: reduce) {
+  html.pt-cover body { transform: none; animation: none; }
+  html.pt-cover { overflow: visible; }
 }
-html.pt-r::view-transition-old(root) {
-  transform-origin: right center;
-  animation-name: pt-turn-old-r;
-}
-
-/* Ersatz-Wisch für Browser ohne eigenen Übergang, gespiegelt */
-@keyframes pt-cover-r  { from { transform: rotateY(-180deg); } to { transform: rotateY(0deg); } }
-@keyframes pt-reveal-r { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
-html.pt-r.pt-leaving .pt-panel { transform-origin: left center; animation-name: pt-cover-r; }
-html.pt-r.pt-cover.pt-reveal .pt-panel { transform-origin: right center; animation-name: pt-reveal-r; }
-html.pt-r .pt-panel { background-image:
-    linear-gradient(270deg, rgba(0, 0, 0, .45) 0, transparent 14%),
-    radial-gradient(520px 380px at 50% 50%, rgba(14, 165, 239, .22), transparent 70%),
-    repeating-linear-gradient(0deg, rgba(56, 189, 248, .04) 0 1px, transparent 1px 34px),
-    linear-gradient(225deg, #04182b 0%, #020d17 60%, #020a12 100%); }
 
 /* Ältere Browser ohne <dialog>: geschlossene Ansicht nie anzeigen */
 dialog:not([open]) { display: none; }
