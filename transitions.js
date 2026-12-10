@@ -1,9 +1,13 @@
-/* Seitenübergänge: diagonaler Wisch beim Verlassen, Aufdecken auf der neuen Seite.
-   Merkt sich den Wechsel über sessionStorage bzw. window.name. */
+/* Seitenübergänge: Umblättern wie im Buch.
+   - Browser mit Seitenwechsel-Übergängen (@view-transition in style.css): Der Browser blättert die alte Seite selbst um,
+     dieses Skript tut dann nichts.
+   - Alle anderen: Ein Blatt legt sich beim Verlassen über die Seite und blättert auf der neuen Seite weg.
+     Merkt sich den Wechsel über sessionStorage bzw. window.name. */
 (function () {
   var html = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var phone = window.matchMedia("(max-width: 620px)").matches;
+  var nativeFlip = typeof window.CSSViewTransitionRule !== "undefined";   // Browser blättert selbst
   var COVER_MS = phone ? 400 : 520;   // Dauer bis zur Navigation (passt zu pt-leaving in style.css)
 
   // --- Neue Seite: aufdecken, falls wir per Wisch gekommen sind
@@ -15,7 +19,7 @@
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           html.classList.add("pt-reveal");
-          setTimeout(function () { html.classList.remove("pt-cover", "pt-reveal"); }, 800);
+          setTimeout(function () { html.classList.remove("pt-cover", "pt-reveal"); }, 1000);
         });
       });
     };
@@ -29,7 +33,7 @@
 
   // --- Alte Seite: Wisch starten und danach navigieren
   document.addEventListener("click", function (e) {
-    if (reduce) return;
+    if (reduce || nativeFlip) return;
     if (e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 
