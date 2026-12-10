@@ -435,7 +435,7 @@ a, button, .btn { touch-action: manipulation; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
 }
 
-/* ===== Blätterrichtung: Zielseite im Menü rechts von der aktuellen = nach rechts blättern (Standard ist links) ===== */
+/* ===== Blätterrichtung: Zielseite im Menü links von der aktuellen = Blatt nach rechts (Standard: Blatt nach links) ===== */
 @keyframes pt-turn-old-r {
   from { transform: rotateY(0deg); filter: brightness(1); }
   to   { transform: rotateY(180deg); filter: brightness(.35); }
