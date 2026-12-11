@@ -1,638 +1,279 @@
-:root {
-  --bg: #020d17;
-  --bg-card: #08182a;
-  --line: #14344f;
-  --accent: #0ea5ef;
-  --accent-strong: #38bdf8;
-  --text: #f2f7fb;
-  --muted: #a9c0d3;
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  box-sizing: border-box;
-  color-scheme: dark;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-*, *::before, *::after { box-sizing: inherit; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-main { flex: 1; }
-img { max-width: 100%; height: auto; display: block; }
-a { color: var(--accent-strong); }
-a:focus-visible, button:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-.wrap { width: calc(100% - 2.5rem); max-width: 1080px; margin-left: auto; margin-right: auto; }
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>
+  // Kam der Besucher per Seitenwechsel-Wisch? Dann Seite zunächst zugedeckt lassen.
+  (function () {
+    var wisch = false;
+    var rechts = false;   // Blätterrichtung: nach rechts, wenn die Zielseite im Menü rechts von der Vorseite liegt
+    try { wisch = sessionStorage.getItem("pt") === "1"; rechts = sessionStorage.getItem("ptd") === "r"; sessionStorage.removeItem("pt"); sessionStorage.removeItem("ptd"); } catch (e) {}
+    try { if (window.name === "pt" || window.name === "pt-r") { wisch = true; if (window.name === "pt-r") rechts = true; window.name = ""; } } catch (e) {}
+    if (wisch) document.documentElement.classList.add("pt-cover");
+    if (rechts) document.documentElement.classList.add("pt-r");
+  })();
+</script>
+<script>
+  // Erster Besuch in dieser Sitzung? Dann Willkommens-Bildschirm zeigen (nicht nach einem Seitenwechsel-Wisch).
+  try {
+    if (!sessionStorage.getItem("wl")) {
+      sessionStorage.setItem("wl", "1");
+      // Kein Willkommens-Bildschirm für Besucher direkt aus der Suche und für Suchmaschinen-Roboter (Google mag keine Vorschaltseiten)
+      var host = (document.referrer || "").replace(/^https?:\/\//, "").split("/")[0];
+      var ausSuche = /(^|\.)(google|bing|duckduckgo|ecosia|yahoo|startpage|qwant)\./i.test(host);
+      var roboter = /bot|crawl|spider|lighthouse|pagespeed/i.test(navigator.userAgent);
+      if (!ausSuche && !roboter && !document.documentElement.classList.contains("pt-cover")) document.documentElement.classList.add("wl-show");
+    }
+  } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kontakt &amp; Anfrage | Facility Pro Solution Bremerhaven</title>
+<meta name="description" content="Kontakt zu Facility Pro Solution, Krummenacker 4, 27572 Bremerhaven: Telefon 0174 / 6395289, E-Mail oder Anfrageformular.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#020d17">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Facility Pro Solution">
+<meta property="og:title" content="Kontakt &amp; Anfrage | Facility Pro Solution Bremerhaven">
+<meta property="og:description" content="Kontakt zu Facility Pro Solution, Krummenacker 4, 27572 Bremerhaven: Telefon 0174 / 6395289, E-Mail oder Anfrageformular.">
+<link rel="canonical" href="https://taskiransal.github.io/Facility-Pro-Solution/kontakt.html">
+<meta property="og:url" content="https://taskiransal.github.io/Facility-Pro-Solution/kontakt.html">
+<meta property="og:image" content="https://taskiransal.github.io/Facility-Pro-Solution/logo.jpg">
+<meta property="og:image:alt" content="Logo Facility Pro Solution – Sauber. Zuverlässig. Flexibel.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-/* Header */
-.site-header {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 10;
-  background: rgba(2, 13, 23, .94);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border-bottom: 2px solid var(--accent);
-}
-.site-header .wrap {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 1rem; min-height: 68px;
-}
-.brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--text); }
-.brand img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
-.brand span { display: block; font-size: .78rem; font-weight: 800; letter-spacing: .02em; line-height: 1.15; }
-.brand span b { display: block; color: var(--accent); font-weight: 800; }
-.site-nav ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
-.site-nav a {
-  display: inline-block; color: var(--text); text-decoration: none;
-  font-size: .82rem; font-weight: 600; padding: .35rem 0;
-  border-bottom: 2px solid transparent;
-}
-.site-nav a:hover { color: var(--accent-strong); }
-.site-nav a[aria-current="page"] { color: var(--accent-strong); border-bottom-color: var(--accent-strong); }
+<div class="wl" role="dialog" aria-modal="true" aria-label="Willkommen">
+  <div class="wl-box">
+    <img class="wl-logo" src="logo-512.jpg" alt="" width="210" height="210">
+    <div class="wl-title">Herzlich <span>willkommen</span></div>
+    <p>bei <b>Facility Pro Solution</b><br>Sauber. Zuverlässig. Flexibel.</p>
+    <p class="wl-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Für den Ton einmal tippen oder klicken</p>
+  </div>
+  <i class="wl-bar"></i>
+</div>
 
-/* Buttons */
-.btn {
-  display: inline-block; background: var(--accent); color: #02121e;
-  font-weight: 700; font-size: .95rem; padding: .85rem 1.6rem;
-  border-radius: 8px; text-decoration: none; border: 0; cursor: pointer;
-  transition: background .15s, transform .15s;
-}
-.btn:hover { background: var(--accent-strong); }
-.btn:active { transform: translateY(1px); }
-.btn.ghost { background: transparent; color: var(--accent-strong); border: 1px solid var(--accent); }
-.btn.ghost:hover { background: rgba(14,165,239,.12); }
-.btn-row { display: flex; flex-wrap: wrap; gap: .8rem; }
+<div class="pt" aria-hidden="true">
+  <div class="pt-panel"><i class="pt-edge pt-edge-r"></i><i class="pt-edge pt-edge-l"></i></div>
+  <div class="pt-mark"><span class="pt-ring"></span><img class="pt-logo" src="logo-512.jpg" alt=""></div>
+</div>
 
-/* Startseite */
-.hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(3.5rem, 9vw, 7rem); }
-.hero .wrap { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
-.eyebrow { margin: 0 0 .5rem; font-size: .75rem; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
-h1 { margin: 0 0 1.4rem; font-size: clamp(2.6rem, 6.4vw, 4.2rem); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
-h1 .hl { color: var(--accent-strong); display: block; }
-.lead { max-width: 30rem; margin: 0 0 1.7rem; color: var(--muted); font-size: 1.02rem; }
-.hero-logo {
-  width: clamp(230px, 34vw, 420px);
-  border-radius: 22px;
-  border: 2px solid #0f6aa6;
-  box-shadow: 0 0 0 1px #071a2b, 0 20px 50px -20px rgba(14,165,239,.45);
-}
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Facility Pro Solution – Startseite">
+      <img src="logo-512.jpg" alt="">
+      <span>FACILITY <b>PRO SOLUTION</b></span>
+    </a>
+    <nav class="site-nav" aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="leistungen.html">Leistungen</a></li>
+        <li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="kontakt.html" aria-current="page">Kontakt</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="impressum.html">Impressum</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-/* Unterseiten */
-.page { padding: clamp(2.5rem, 7vw, 4.5rem) 0 clamp(3.5rem, 9vw, 6rem); }
-h2 { margin: 0 0 .5rem; font-size: clamp(1.9rem, 4.4vw, 2.5rem); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
-.sub { margin: 0 0 2.4rem; color: var(--muted); }
+<main>
+  <div class="page">
+    <div class="wrap">
+      <h1>Kontakt</h1>
+      <p class="sub">Rufen Sie an oder schreiben Sie uns – wir melden uns schnellstmöglich.</p>
 
-/* Leistungen */
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 1.7rem 1.6rem 1.9rem;
-}
-.card h3 { margin: 0 0 .9rem; color: var(--accent); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
-.card p { margin: 0 0 1.1rem; color: var(--muted); font-size: .95rem; }
-.card ul { margin: 0; padding-left: 1.1rem; }
-.card li { margin-bottom: .35rem; font-size: .93rem; font-weight: 600; }
-.card li::marker { color: var(--accent-strong); }
-.card-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin: 0 0 1.2rem; }
-.page-cta { margin-top: 2.6rem; }
+      <div class="contact-grid">
+        <div class="contact-box">
+          <h3>So erreichen Sie uns</h3>
+          <ul class="contact-list">
+            <li><svg class="ct-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><div><span>Telefon</span><a href="tel:+491746395289">0174 / 6395289</a></div></li>
+            <li><svg class="ct-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><div><span>Telefon</span><a href="tel:+4915562445312">0155 / 62445312</a></div></li>
+            <li><svg class="ct-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><div><span>E-Mail</span><a href="mailto:facility.pro.solution@gmx.de">facility.pro.solution@gmx.de</a></div></li>
+            <li><svg class="ct-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><span>Adresse</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Krummenacker+4+27572+Bremerhaven" target="_blank" rel="noopener noreferrer">Krummenacker 4<br>27572 Bremerhaven</a></div></li>
+          </ul>
+          <a class="btn" href="tel:+491746395289">Jetzt anrufen</a>
+        </div>
 
-/* Über uns */
-.about-grid { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 3.5rem; align-items: center; }
-.flyer-box { margin: 0; }
-.zoom { display: block; cursor: zoom-in; border-radius: 6px; }
-.flyer-box figcaption { margin-top: .7rem; color: var(--muted); font-size: .85rem; }
-.flyer { width: 100%; aspect-ratio: 1179 / 1769; object-fit: cover; object-position: bottom; border-radius: 6px; border: 1px solid var(--line); box-shadow: 0 16px 40px -18px rgba(0,0,0,.8); }
-.about-text p { max-width: 34rem; margin: 0 0 1rem; color: var(--muted); }
-.about-text p.closing { color: var(--text); }
-.about-text p strong { color: var(--accent-strong); }
+        <form class="mail-form" id="mail-form" novalidate>
+          <h3>Nachricht schreiben</h3>
+          <p class="hint">Schildern Sie uns kurz Ihr Anliegen – wir melden uns bei Ihnen.</p>
 
-/* Kontakt */
-.contact-box {
-  background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
-  padding: 1.8rem;
-}
-.contact-box dl { margin: 0 0 1.6rem; display: grid; grid-template-columns: max-content 1fr; gap: .7rem 1rem; }
-.contact-box dt { font-weight: 700; }
-.contact-box dd { margin: 0; overflow-wrap: anywhere; }
+          <div class="field-row">
+            <div class="field">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" autocomplete="name" required placeholder="Ihr Name">
+            </div>
+            <div class="field">
+              <label for="telefon">Telefon (optional)</label>
+              <input type="tel" id="telefon" name="telefon" autocomplete="tel" placeholder="Für Rückrufe">
+            </div>
+          </div>
 
-/* Impressum */
-.legal { max-width: 40rem; color: var(--muted); }
-.legal h3 { margin: 1.8rem 0 .4rem; color: var(--text); font-size: 1.05rem; }
-.legal p { margin: 0 0 .7rem; }
+          <div class="field">
+            <label for="email">Ihre E-Mail-Adresse</label>
+            <input type="email" id="email" name="email" autocomplete="email" required placeholder="name@beispiel.de">
+          </div>
 
-/* Footer */
-.site-footer { border-top: 1px solid var(--line); padding: 1.6rem 0; color: var(--muted); font-size: .82rem; }
-.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1.5rem; }
-.site-footer a { color: var(--muted); }
-.site-footer a:hover { color: var(--accent-strong); }
+          <div class="field">
+            <label for="anliegen">Anliegen</label>
+            <select id="anliegen" name="anliegen">
+              <option>Gebäudereinigung</option>
+              <option>Bodenverlegung</option>
+              <option>Hausmeister &amp; Montage</option>
+              <option>Sonstiges</option>
+            </select>
+          </div>
 
-/* Mobil */
-@media (max-width: 860px) {
-  .cards { grid-template-columns: 1fr; }
-  .about-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .flyer-box { max-width: 520px; }
-}
-@media (max-width: 620px) {
-  .site-header .wrap { flex-wrap: wrap; padding-block: .5rem; }
-  .site-nav ul { gap: 1.1rem; flex-wrap: wrap; }
-  .hero .wrap { grid-template-columns: 1fr; gap: 2rem; }
-  .hero-logo { order: -1; width: min(72vw, 300px); }
-  .about-grid { grid-template-columns: 1fr; }
-  .contact-box dl { grid-template-columns: 1fr; gap: .1rem; }
-  .contact-box dd { margin-bottom: .7rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn { transition: none; }
-}
+          <div class="field">
+            <label for="nachricht">Ihre Nachricht</label>
+            <textarea id="nachricht" name="nachricht" required placeholder="Zum Beispiel: Objekt, Ort, gewünschter Termin …"></textarea>
+          </div>
 
-/* Kontaktformular */
-.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1.5rem; align-items: start; }
-.mail-form {
-  background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
-  padding: 1.8rem;
-}
-.mail-form h3 { margin: 0 0 .3rem; color: var(--accent); font-size: 1.15rem; font-weight: 700; }
-.mail-form .hint { margin: 0 0 1.4rem; color: var(--muted); font-size: .9rem; }
-.field { margin-bottom: 1rem; }
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
-.field label { display: block; margin-bottom: .35rem; font-size: .88rem; font-weight: 600; }
-.field input, .field select, .field textarea {
-  width: 100%; font: inherit; font-size: 1rem; color: var(--text);
-  background: #041220; border: 1px solid var(--line); border-radius: 8px;
-  padding: .7rem .85rem;
-}
-.field textarea { min-height: 150px; resize: vertical; }
-.field input:focus, .field select:focus, .field textarea:focus {
-  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,165,239,.28);
-}
-.field input::placeholder, .field textarea::placeholder { color: #5f7a92; }
-.form-note { margin: .9rem 0 0; color: var(--muted); font-size: .8rem; }
-@media (max-width: 860px) {
-  .contact-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 620px) {
-  .field-row { grid-template-columns: 1fr; }
-}
+          <!-- Spam-Schutz: für Menschen unsichtbar -->
+          <input type="checkbox" name="botcheck" id="botcheck" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
-/* Seitenübergänge: diagonaler Wisch in Cyan/Navy mit Logo (wie die Pinselstriche auf dem Flyer) */
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: none; }
-}
-main > * { animation: page-in .55s cubic-bezier(.22, .61, .36, 1) backwards; }
-html.pt-cover main > * { animation-delay: .4s; }
+          <div class="btn-row">
+            <button class="btn" type="submit" id="send-btn">Nachricht senden</button>
+            <button class="btn ghost" type="button" id="wa-btn">Per WhatsApp senden</button>
+          </div>
+          <p class="form-note" id="form-note" role="status" aria-live="polite">Mit dem Absenden werden Ihre Angaben zur Bearbeitung Ihrer Anfrage an uns übermittelt.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
 
-.site-nav a { transition: color .2s ease, border-color .2s ease; }
-.site-nav a:not([aria-current]):hover { border-bottom-color: rgba(56, 189, 248, .55); }
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Facility Pro Solution · Bremerhaven</span>
+    <span class="foot-links">
+      <a href="tel:+491746395289">0174 / 6395289</a>
+      <a href="mailto:facility.pro.solution@gmx.de">E-Mail</a>
+      <a href="impressum.html">Impressum</a>
+    </span>
+  </div>
+</footer>
 
-.pt { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; visibility: hidden; perspective: 2200px; }
-.pt::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; }   /* Schatten auf der Seite darunter */
-.pt-panel {
-  position: absolute; inset: 0;
-  transform-origin: left center;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, .45) 0, transparent 14%),
-    radial-gradient(520px 380px at 50% 50%, rgba(14, 165, 239, .22), transparent 70%),
-    repeating-linear-gradient(0deg, rgba(56, 189, 248, .04) 0 1px, transparent 1px 34px),
-    linear-gradient(135deg, #04182b 0%, #020d17 60%, #020a12 100%);
-  box-shadow: 0 0 70px rgba(0, 0, 0, .75);
-}
-.pt-edge { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent-strong); box-shadow: 0 0 22px 3px rgba(14, 165, 239, .55); }
-.pt-edge { display: none; }
-.pt-edge-r { right: 0; }
-.pt-edge-l { left: 0; }
+<script>
+  (function () {
+    var form = document.getElementById("mail-form");
+    var note = document.getElementById("form-note");
+    var btn = document.getElementById("send-btn");
+    var waBtn = document.getElementById("wa-btn");
+    var fName = document.getElementById("name");
+    var fTel = document.getElementById("telefon");
+    var fMail = document.getElementById("email");
+    var fAnliegen = document.getElementById("anliegen");
+    var fText = document.getElementById("nachricht");
+    var fBot = document.getElementById("botcheck");
 
-.pt-mark { position: absolute; left: 50%; top: 50%; width: clamp(130px, 20vw, 190px); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; }
-.pt-logo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 60px rgba(14, 165, 239, .45); }
-.pt-ring {
-  position: absolute; inset: -14px; border-radius: 50%;
-  border: 3px solid transparent; border-top-color: var(--accent-strong); border-right-color: rgba(56, 189, 248, .35);
-  animation: pt-spin .9s linear infinite;
-}
+    var EMPFAENGER = "facility.pro.solution@gmx.de";
+    var WHATSAPP_NR = "491746395289";   // 0174 / 6395289 im internationalen Format, ohne + und Leerzeichen
+    // Hier den Access Key von web3forms.com eintragen (siehe Anleitung):
+    var ACCESS_KEY = "DEIN_ACCESS_KEY";
 
-/* Ersatz für Browser ohne eigenen Seitenwechsel-Übergang: alte Seite wird abgedunkelt, die neue Seite blättert dann selbst herein (siehe unten) */
-@keyframes pt-fade-in  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pt-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes pt-shade-in  { from { opacity: 0; } to { opacity: .55; } }
-@keyframes pt-shade-out { from { opacity: .55; } to { opacity: 0; } }
-@keyframes pt-mark-in  { from { opacity: 0; transform: translate(-50%, -50%) scale(.7); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@keyframes pt-mark-out { from { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.18); } }
-@keyframes pt-spin { to { transform: rotate(360deg); } }
+    function showNote(text) { note.textContent = text; }
 
-/* Beim Verlassen: Blatt legt sich über die Seite, Logo erscheint */
-html.pt-leaving .pt { visibility: visible; }
-html.pt-leaving .pt::before { animation: pt-shade-in .45s ease forwards; }
-html.pt-leaving .pt-panel { animation: pt-fade-in .4s ease forwards; }
-html.pt-leaving .pt-mark { animation: pt-mark-in .32s .26s cubic-bezier(.2, .8, .2, 1) forwards; }
+    function mailtoFallback(betreff, text) {
+      window.location.href = "mailto:" + EMPFAENGER +
+        "?subject=" + encodeURIComponent(betreff) +
+        "&body=" + encodeURIComponent(text);
+      showNote("Ihr E-Mail-Programm wurde geöffnet. Falls nichts passiert, nutzen Sie „Per WhatsApp senden“ oder schreiben Sie direkt an " + EMPFAENGER + ".");
+    }
 
-/* Auf der neuen Seite: erst zugedeckt, dann blättert das Blatt nach links weg */
-html.pt-cover .pt { visibility: visible; }
-html.pt-cover .pt::before { opacity: .55; }
-html.pt-cover .pt-mark { opacity: 1; }
-html.pt-cover.pt-reveal .pt::before { animation: pt-shade-out .85s ease forwards; }
-html.pt-cover.pt-reveal .pt-panel { animation: pt-fade-out .4s ease forwards; }
-html.pt-cover.pt-reveal .pt-mark { animation: pt-mark-out .25s ease forwards; }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
 
-@media (prefers-reduced-motion: reduce) {
-  main > *, html.pt-cover main > * { animation: none; }
-  .site-nav a { transition: none; }
-  .pt { display: none; }
-}
+      var name = fName.value.trim();
+      var email = fMail.value.trim();
+      var telefon = fTel.value.trim();
+      var anliegen = fAnliegen.value;
+      var nachricht = fText.value.trim();
 
-/* Hintergrund: dunkles Navy mit blauem Lichtschein und feinen Diagonalen (wie auf dem Flyer) */
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(1000px 640px at 88% -8%, rgba(14, 165, 239, .20), transparent 62%),
-    radial-gradient(900px 700px at 0% 108%, rgba(20, 90, 190, .26), transparent 60%),
-    radial-gradient(760px 520px at 50% 48%, rgba(10, 40, 80, .32), transparent 70%),
-    linear-gradient(180deg, #020d17 0%, #03111e 55%, #020b14 100%);
-}
-body::after {
-  content: "";
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    repeating-linear-gradient(118deg, rgba(56, 189, 248, .045) 0 1px, transparent 1px 54px),
-    linear-gradient(118deg, transparent 30%, rgba(56, 189, 248, .055) 42%, transparent 54%),
-    linear-gradient(118deg, transparent 60%, rgba(14, 165, 239, .04) 68%, transparent 76%);
-  -webkit-mask-image: linear-gradient(200deg, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 92%);
-  mask-image: linear-gradient(200deg, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 92%);
-}
+      if (!name) { showNote("Bitte geben Sie Ihren Namen ein."); fName.focus(); return; }
+      if (!email || !fMail.validity.valid) { showNote("Bitte geben Sie eine gültige E-Mail-Adresse ein."); fMail.focus(); return; }
+      if (!nachricht) { showNote("Bitte schreiben Sie eine Nachricht."); fText.focus(); return; }
+      if (fBot.checked) return; // Spam
 
-.site-header { background: rgba(2, 13, 23, .8); }
-.site-footer { background: rgba(2, 10, 18, .55); }
+      var betreff = "Anfrage: " + anliegen;
 
-/* Leuchten hinter dem Logo auf der Startseite */
-.hero { position: relative; isolation: isolate; overflow: hidden; }
-.hero::before {
-  content: "";
-  position: absolute; z-index: -1; pointer-events: none;
-  right: -4%; top: 50%; transform: translateY(-50%);
-  width: min(780px, 92vw); aspect-ratio: 1;
-  background: radial-gradient(closest-side, rgba(14, 165, 239, .24), rgba(14, 165, 239, .07) 55%, transparent 74%);
-}
-@media (max-width: 620px) {
-  .hero::before { right: 50%; transform: translate(50%, -60%); top: 30%; }
-}
+      // Solange noch kein Access Key eingetragen ist: E-Mail-Programm öffnen
+      if (ACCESS_KEY === "DEIN_ACCESS_KEY") {
+        var zeilen = ["Guten Tag,", "", nachricht, "", "Mit freundlichen Grüßen", name, "E-Mail: " + email];
+        if (telefon) zeilen.push("Telefon: " + telefon);
+        mailtoFallback(betreff, zeilen.join("\r\n"));
+        return;
+      }
 
-/* Karten: feiner Verlauf statt flacher Fläche */
-.card, .contact-box, .mail-form {
-  background: linear-gradient(160deg, rgba(12, 32, 56, .92) 0%, rgba(6, 19, 34, .94) 100%);
-  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(120, 200, 255, .06);
-}
+      btn.disabled = true;
+      btn.textContent = "Wird gesendet …";
 
-/* Rahmen um den Seiteninhalt (jede Seite): Farbverlauf-Kante, die das Licht aus dem Hintergrund aufgreift */
-main {
-  --gutter: clamp(10px, 3.4vw, 46px);
-  --frame-gap: clamp(12px, 2.4vw, 32px);
-  position: relative;
-  width: calc(100% - 2 * var(--gutter));
-  margin: var(--frame-gap) auto;
-  border-radius: 18px;
-  overflow: hidden;
-  background: rgba(2, 10, 18, .28);
-  box-shadow:
-    0 0 60px -14px rgba(14, 165, 239, .30),
-    inset 0 0 90px -50px rgba(14, 165, 239, .22);
-}
-main::before {                       /* Kante des Rahmens (Grundvariante für alle Browser) */
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  border-radius: inherit; border: 2px solid rgba(56, 189, 248, .55);
-}
-@supports ((-webkit-mask-composite: xor) or (mask-composite: exclude)) {
-  main::before {                     /* Verlaufs-Kante, die das Licht aus dem Hintergrund aufgreift */
-    border: 0; padding: 2px;
-    background: linear-gradient(45deg,
-      rgba(56, 189, 248, .95) 0%, rgba(14, 165, 239, .24) 30%,
-      rgba(14, 165, 239, .18) 70%, rgba(56, 189, 248, .95) 100%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  }
-}
-main::after {                        /* feine Innenlinie */
-  content: ""; position: absolute; inset: 9px; z-index: 3; pointer-events: none;
-  border: 1px solid rgba(56, 189, 248, .10); border-radius: 12px;
-}
-main .wrap { width: calc(100% - clamp(2rem, 6vw, 4rem)); }
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: ACCESS_KEY,
+          subject: betreff,
+          from_name: "Webseite Facility Pro Solution",
+          name: name,
+          email: email,
+          phone: telefon,
+          anliegen: anliegen,
+          message: nachricht
+        })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.success) {
+          form.reset();
+          showNote("Vielen Dank! Ihre Nachricht wurde gesendet. Wir melden uns schnellstmöglich bei Ihnen.");
+        } else {
+          throw new Error(data.message || "Fehler");
+        }
+      })
+      .catch(function (err) {
+        var grund = err && err.message ? " (Grund: " + err.message + ")" : "";
+        console.error("Formular-Versand fehlgeschlagen:", err);
+        showNote("Das Senden hat leider nicht geklappt" + grund + ". Nutzen Sie „Per WhatsApp senden“, rufen Sie uns an oder schreiben Sie direkt an " + EMPFAENGER + ".");
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = "Nachricht senden";
+      });
+    });
 
-@media (max-width: 620px) {
-  main { border-radius: 14px; }
-  main::after { inset: 6px; border-radius: 9px; }
-}
+    // WhatsApp: öffnet die App (oder WhatsApp Web) mit fertigem Text; Absenden macht der Besucher selbst
+    waBtn.addEventListener("click", function () {
+      var name = fName.value.trim();
+      var telefon = fTel.value.trim();
+      var email = fMail.value.trim();
+      var nachricht = fText.value.trim();
+      if (!name) { showNote("Bitte geben Sie Ihren Namen ein."); fName.focus(); return; }
+      if (email && !fMail.validity.valid) { showNote("Bitte geben Sie eine gültige E-Mail-Adresse ein (oder lassen Sie das Feld leer)."); fMail.focus(); return; }
+      if (!nachricht) { showNote("Bitte schreiben Sie eine Nachricht."); fText.focus(); return; }
 
-/* ===== Handy-Optimierung ===== */
-:root { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
-body { min-height: 100vh; min-height: 100dvh; }
+      var zeilen = ["Guten Tag, Anfrage: " + fAnliegen.value, "", nachricht, "", "Viele Grüße", name];
+      if (email) zeilen.push("E-Mail: " + email);
+      if (telefon) zeilen.push("Telefon: " + telefon);
+      var url = "https://wa.me/" + WHATSAPP_NR + "?text=" + encodeURIComponent(zeilen.join("\n"));
+      var a = document.createElement("a");   // Link-Klick statt window.open: wird von Handys nicht blockiert
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showNote("WhatsApp wurde geöffnet. Bitte dort noch auf Senden tippen.");
+    });
+  })();
+</script>
 
-/* Schließen-Knopf der Flyer-Ansicht */
-.lightbox-close {
-  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 2;
-  width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(56, 189, 248, .6); background: rgba(2, 13, 23, .88);
-  color: #fff; font-size: 1.7rem; line-height: 1;
-}
-
-/* Touch-Geräte: große Tippflächen */
-@media (pointer: coarse) {
-  .contact-box dd a { display: inline-block; padding: .5rem 0; }
-  .contact-box dd { margin-bottom: .2rem; }
-  .site-footer a { display: inline-block; padding: .7rem .3rem; }
-}
-
-@media (max-width: 620px) {
-  /* Menü: eine Zeile mit vier gleich breiten, 46 px hohen Tippflächen; scrollt mit */
-  .site-header { position: static; }
-  .site-header .wrap { gap: .1rem; padding-block: .5rem 0; }
-  .brand img { width: 42px; height: 42px; }
-  .brand span { font-size: .85rem; }
-  .site-nav { width: 100%; }
-  .site-nav ul { justify-content: space-between; gap: 0; flex-wrap: nowrap; }
-  .site-nav a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 .3rem; font-size: clamp(.8rem, 3.7vw, .92rem); white-space: nowrap; }
-  .eyebrow { font-size: .82rem; }
-
-  /* Startseite: Überschrift passt, Buttons oben sichtbar */
-  .hero { padding: 1.4rem 0 2.2rem; }
-  .hero .wrap { gap: 1.4rem; }
-  .hero-logo { width: min(50vw, 200px); border-radius: 18px; }
-  h1 { font-size: clamp(2.2rem, 11.5vw, 3rem); margin-bottom: 1rem; }
-  .lead { font-size: 1rem; margin-bottom: 1.3rem; }
-
-  /* Buttons: volle Breite, gut antippbar */
-  .btn { display: block; width: 100%; padding: 1rem 1.2rem; font-size: 1rem; text-align: center; }
-  .btn-row { flex-direction: column; }
-
-  .page { padding: 1.8rem 0 2.6rem; }
-  .sub { margin-bottom: 1.6rem; }
-  .card { padding: 1.4rem 1.3rem 1.5rem; }
-  .contact-box, .mail-form { padding: 1.4rem 1.3rem; }
-  .form-note { font-size: .85rem; }
-
-  /* Flyer-Ansicht: Vollbild, verschiebbar und zoombar */
-  dialog.lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; overflow: auto; }
-  dialog.lightbox[open] { display: grid; }
-  dialog.lightbox img {
-    width: 100vw; max-width: none; max-height: none; margin: auto; border-radius: 0;
-    aspect-ratio: 1179 / 1769; object-fit: cover; object-position: bottom; cursor: zoom-in;
-  }
-  dialog.lightbox.is-zoomed img { width: 240vw; cursor: zoom-out; }
-}
-@media (max-width: 360px) {
-  .brand span { font-size: .8rem; }
-}
-@media (max-width: 340px) {
-  .site-nav ul { display: grid; grid-template-columns: 1fr 1fr; }
-  .site-nav a { font-size: .9rem; }
-}
-button.btn { font-family: inherit; }
-
-/* ===== Stabilität auf echten Handys ===== */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(56, 189, 248, .18); }
-a, button, .btn { touch-action: manipulation; }
-
-/* Umblättern wie im Buch, je nach Richtung im Menü:
-   Vorwärts (Zielseite rechts): Die NEUE Seite wird hingeblättert. Sie kommt von rechts und legt sich nach links über die alte Seite (Angel rechts).
-   Zurück (Klasse pt-r, Zielseite links): Die ALTE Seite wird weggeblättert. Sie klappt nach rechts weg, die neue Seite liegt schon darunter (Angel rechts). */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  @supports (view-transition-name: none) {
-    main > *, html.pt-cover main > * { animation: none; }
-  }
-}
-::view-transition { background: #020d17; }
-::view-transition-image-pair(root) { perspective: 2400px; }
-::view-transition-old(root), ::view-transition-new(root) {
-  animation-duration: .9s; animation-fill-mode: both; mix-blend-mode: normal;
-  animation-timing-function: cubic-bezier(.45, .05, .25, 1);
-}
-/* Vorwärts: neue Seite blättert herein */
-::view-transition-old(root) { z-index: 1; animation-name: pt-hold-old; }
-::view-transition-new(root) { z-index: 2; transform-origin: right center; animation-name: pt-turn-in; }
-@keyframes pt-hold-old {
-  from { filter: brightness(1); }
-  to   { filter: brightness(.35); }
-}
-@keyframes pt-turn-in {
-  from { transform: rotateY(180deg); filter: brightness(.55); }
-  to   { transform: rotateY(0deg); filter: brightness(1); }
-}
-/* Zurück: alte Seite blättert weg */
-html.pt-r::view-transition-old(root) { z-index: 2; transform-origin: right center; animation-name: pt-turn-away; }
-html.pt-r::view-transition-new(root) { z-index: 1; transform-origin: center center; animation-name: pt-show-new; }
-@keyframes pt-turn-away {
-  from { transform: rotateY(0deg); filter: brightness(1); }
-  to   { transform: rotateY(180deg); filter: brightness(.35); }
-}
-@keyframes pt-show-new {
-  from { transform: scale(.97); filter: brightness(.4); }
-  to   { transform: scale(1); filter: brightness(1); }
-}
-@media (max-width: 620px) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
-}
-
-/* Ersatz-Hereinblättern (vorwärts, Browser ohne eigenen Übergang): Die neue Seite wartet seitlich außerhalb und blättert herein */
-html.pt-cover { perspective: 2400px; perspective-origin: 50% 50vh; overflow: hidden; background: #020d17; }
-html.pt-cover .pt, html.pt-r.pt-leaving .pt { display: none; }
-html.pt-cover body { transform-origin: right center; transform: rotateY(180deg); animation: pt-body-failsafe 0s 3.5s forwards; }
-html.pt-cover.pt-reveal body { animation: pt-body-in .85s cubic-bezier(.45, .05, .25, 1) forwards; }
-@keyframes pt-body-in   { from { transform: rotateY(180deg); }  to { transform: rotateY(0deg); } }
-/* Ersatz-Wegblättern (zurück, Browser ohne eigenen Übergang): Die alte Seite klappt nach rechts weg, die neue erscheint danach sofort */
-html.pt-r.pt-leaving { perspective: 2400px; perspective-origin: 50% 50vh; overflow: hidden; background: #020d17; }
-html.pt-r.pt-leaving body { transform-origin: right center; animation: pt-body-away .4s cubic-bezier(.45, .05, .25, 1) forwards; }
-@keyframes pt-body-away { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
-@keyframes pt-body-failsafe { to { transform: none; } }   /* Notausgang: Seite erscheint auch ohne Skript nach 3,5 s */
-@media (prefers-reduced-motion: reduce) {
-  html.pt-cover body { transform: none; animation: none; }
-  html.pt-cover { overflow: visible; }
-}
-
-/* Ältere Browser ohne <dialog>: geschlossene Ansicht nie anzeigen */
-dialog:not([open]) { display: none; }
-
-/* Wisch nur während der Animation im Speicher halten */
-html.pt-leaving .pt-panel, html.pt-cover .pt-panel { will-change: transform; }
-
-/* Notausgang: bleibt die Seite aus irgendeinem Grund zugedeckt (z. B. Skript nicht geladen), verschwindet der Wisch nach 3,5 s */
-@keyframes pt-failsafe { to { visibility: hidden; } }
-html.pt-cover .pt, html.pt-leaving .pt { animation: pt-failsafe 0s 3.5s forwards; }
-
-@media (max-width: 620px) {
-  /* Hintergrund scrollt mit statt fest zu stehen (ruhiger und schneller auf dem Handy) */
-  body { position: relative; }
-  body::before, body::after { position: absolute; }
-  .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(2, 13, 23, .96); }
-  main { box-shadow: 0 0 34px -14px rgba(14, 165, 239, .3); }
-
-  /* Kürzerer, leichterer Wisch */
-  html.pt-leaving .pt-panel { animation-duration: .36s; }
-  html.pt-leaving .pt-mark { animation-delay: .2s; }
-  html.pt-cover.pt-reveal .pt-panel, html.pt-cover.pt-reveal .pt::before { animation-duration: .65s; }
-}
-
-/* ===== Willkommens-Bildschirm mit Ton (einmal pro Besuch) ===== */
-.wl {
-  position: fixed; inset: 0; z-index: 2000; display: none;
-  align-items: center; justify-content: center; padding: 1.5rem; text-align: center; overflow: hidden;
-  background:
-    radial-gradient(900px 600px at 82% -8%, rgba(14, 165, 239, .30), transparent 60%),
-    radial-gradient(800px 640px at 0% 110%, rgba(20, 90, 190, .36), transparent 60%),
-    linear-gradient(180deg, #020d17 0%, #03111e 55%, #020b14 100%);
-}
-.wl::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background:
-    repeating-linear-gradient(118deg, rgba(56, 189, 248, .05) 0 1px, transparent 1px 54px),
-    linear-gradient(118deg, transparent 32%, rgba(56, 189, 248, .07) 44%, transparent 56%);
-}
-html.wl-show .wl { display: flex; animation: wl-failsafe 0s 8s forwards; }   /* Notausgang, falls welcome.js fehlt */
-html.wl-show .wl.wl-ready { animation: none; }                             /* Skript läuft: Notausgang abschalten */
-html.wl-show.wl-closing .wl { animation: wl-out .6s ease forwards; }
-
-.wl-box { position: relative; max-width: 680px; }
-.wl-logo {
-  display: block; margin: 0 auto 1.8rem; width: clamp(140px, 30vw, 210px); height: auto;
-  border-radius: 22px; border: 2px solid #0f6aa6;
-  box-shadow: 0 0 0 1px #071a2b, 0 20px 60px -18px rgba(14, 165, 239, .6);
-  animation: wl-pop .55s cubic-bezier(.2, .8, .2, 1) both, wl-glow 2.4s 1s ease-in-out infinite;
-}
-.wl-title { display: block; font-weight: 800; letter-spacing: -.02em; margin: 0 0 .6rem; font-size: clamp(2.2rem, 8.5vw, 3.7rem); line-height: 1.08; animation: wl-up .5s .12s both; }
-.wl-title span { color: var(--accent-strong); }
-.wl p { margin: 0; color: var(--muted); font-size: 1.05rem; animation: wl-up .5s .25s both; }
-.wl p b { color: var(--accent-strong); font-weight: 700; }
-
-@keyframes wl-pop  { from { opacity: 0; transform: scale(.84); } to { opacity: 1; transform: none; } }
-@keyframes wl-up   { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes wl-glow { 0%, 100% { box-shadow: 0 0 0 1px #071a2b, 0 20px 60px -18px rgba(14, 165, 239, .5); } 50% { box-shadow: 0 0 0 1px #071a2b, 0 20px 80px -12px rgba(56, 189, 248, .85); } }
-@keyframes wl-out  { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
-@keyframes wl-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-
-/* Kleiner Ton-Knopf (Stummschalten), solange der Sound läuft */
-.snd {
-  position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 900;
-  width: 46px; height: 46px; border-radius: 50%; padding: 0; cursor: pointer;
-  display: grid; place-items: center; color: #fff;
-  border: 1px solid rgba(56, 189, 248, .6); background: rgba(2, 13, 23, .88);
-  box-shadow: 0 8px 24px -10px rgba(14, 165, 239, .6);
-}
-.snd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.snd .off { display: none; }
-.snd.is-muted .on { display: none; }
-.snd.is-muted .off { display: block; }
-
-@media (prefers-reduced-motion: reduce) {
-  .wl-logo, .wl-title, .wl p, .wl-actions { animation: none; }
-  html.wl-show.wl-closing .wl { animation: none; opacity: 0; }
-}
-
-/* Willkommens-Bildschirm: schließt sich von selbst, Zeitbalken + Hinweis für den Ton */
-.wl { cursor: pointer; }
-.wl .wl-hint {
-  display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.6rem; padding: .55rem 1rem;
-  font-size: .9rem; color: var(--muted); border: 1px solid rgba(56, 189, 248, .35); border-radius: 999px;
-  background: rgba(2, 13, 23, .55); animation: wl-up .5s .4s both;
-}
-.wl .wl-hint svg { width: 18px; height: 18px; fill: none; stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.wl-bar {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; transform-origin: left;
-  background: linear-gradient(90deg, var(--accent), var(--accent-strong)); box-shadow: 0 0 14px var(--accent);
-  animation: wl-bar 2.8s linear forwards;
-}
-@keyframes wl-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .wl-bar { animation: none; } }
-
-.wl.wl-playing .wl-hint { display: none; }   /* Ton läuft schon – kein Hinweis nötig */
-
-/* FAQ */
-.faq-list { max-width: 46rem; display: flex; flex-direction: column; gap: .9rem; }
-.faq-item {
-  background: linear-gradient(160deg, rgba(12, 32, 56, .92) 0%, rgba(6, 19, 34, .94) 100%);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(120, 200, 255, .06);
-  overflow: hidden;
-}
-.faq-item summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1.15rem 1.4rem;
-  font-weight: 700; font-size: 1rem; color: var(--text);
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary .faq-icon {
-  flex: none; width: 26px; height: 26px; border-radius: 50%;
-  border: 1px solid rgba(56, 189, 248, .6); color: var(--accent-strong);
-  display: grid; place-items: center; font-size: 1.1rem; line-height: 1; font-weight: 800;
-  transition: transform .2s ease;
-}
-.faq-item[open] summary .faq-icon { transform: rotate(45deg); }
-.faq-item summary:hover { color: var(--accent-strong); }
-.faq-item summary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
-.faq-item .faq-a { margin: 0; padding: 0 1.4rem 1.3rem; color: var(--muted); font-size: .95rem; }
-.faq-item .faq-a a { color: var(--accent-strong); }
-@media (pointer: coarse) { .faq-item summary { padding: 1.15rem 1.2rem; } }
-@media (max-width: 620px) {
-  .faq-item summary { padding: 1rem 1.1rem; font-size: .96rem; }
-  .faq-item .faq-a { padding: 0 1.1rem 1.1rem; }
-}
-
-/* Überschriften für Suchmaschinen: h1 auf Unterseiten wie bisher gestaltet, Marke in der Startseiten-h1 */
-.page h1 { margin: 0 0 .5rem; font-size: clamp(1.9rem, 4.4vw, 2.5rem); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
-h1 .eyebrow { display: block; margin: 0 0 .6rem; font-size: .75rem; line-height: 1.4; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-@media (max-width: 620px) { h1 .eyebrow { font-size: .82rem; } }
-
-/* ===== Leistungen: Boxen wie auf dem Flyer (Neon-Rahmen, Symbol, Haken-Liste links, Bild rechts mit weichem Übergang) ===== */
-.svc-list { display: grid; gap: 1.4rem; }
-.svc {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  min-height: 11.5rem; overflow: hidden; border-radius: 20px;
-  border: 1.5px solid rgba(56, 189, 248, .6);
-  background: linear-gradient(160deg, rgba(8, 30, 56, .96) 0%, rgba(3, 14, 28, .98) 100%);
-  box-shadow: 0 0 0 1px rgba(14, 165, 239, .14), 0 0 28px -8px rgba(14, 165, 239, .6), inset 0 0 34px -14px rgba(14, 165, 239, .45);
-}
-.svc-body { position: relative; z-index: 1; padding: 1.35rem 1.2rem 1.35rem 1.6rem; }
-.svc-head { display: flex; align-items: center; gap: .9rem; margin: 0 0 .9rem; }
-.svc-ico {
-  flex: none; width: 2.5rem; height: 2.5rem; fill: none; stroke: #eaf6ff; stroke-width: 1.5;
-  stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(56, 189, 248, .6));
-}
-.svc h3 { margin: 0; color: #fff; font-size: clamp(1.02rem, 2.3vw, 1.3rem); font-weight: 800; line-height: 1.2; letter-spacing: .01em; text-transform: uppercase; }
-.checks { list-style: none; margin: 0; padding: 0; }
-.checks li { position: relative; margin: 0 0 .32rem; padding-left: 1.7rem; font-size: .95rem; font-weight: 600; line-height: 1.35; }
-.checks li::before {
-  content: ""; position: absolute; left: 0; top: .12em; width: 1.15rem; height: 1.15rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 0 4px rgba(56, 189, 248, .7));
-}
-.checks li.more { color: var(--muted); font-weight: 500; }
-.checks li.more::before { display: none; }
-.svc-media { position: relative; min-height: 100%; }
-.svc-media img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 22%, #000 48%);
-  mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 22%, #000 48%);
-}
-@media (max-width: 700px) {
-  .svc { grid-template-columns: 1fr; border-radius: 16px; }
-  .svc-media { order: -1; min-height: 9.5rem; }
-  .svc-media img {
-    -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
-  }
-  .svc-body { padding: .2rem 1.2rem 1.3rem; margin-top: -1.2rem; }
-}
+<script src="welcome.js" defer></script>
+<script src="transitions.js" defer></script>
+</body>
+</html>
