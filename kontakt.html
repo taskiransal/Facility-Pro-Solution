@@ -125,7 +125,8 @@
 
           <div class="field">
             <label for="anliegen">Anliegen</label>
-            <select id="anliegen" name="anliegen">
+            <select id="anliegen" name="anliegen" required>
+              <option value="" selected disabled>Bitte auswählen …</option>
               <option>Gebäudereinigung</option>
               <option>Bodenverlegung</option>
               <option>Hausmeister &amp; Montage</option>
@@ -179,7 +180,7 @@
     var EMPFAENGER = "facility.pro.solution@gmx.de";
     var WHATSAPP_NR = "491746395289";   // 0174 / 6395289 im internationalen Format, ohne + und Leerzeichen
     // Hier den Access Key von web3forms.com eintragen (siehe Anleitung):
-    var ACCESS_KEY = "f4035757-7b93-414e-bfc0-88a85be0e0dd";
+    var ACCESS_KEY = "cb1b118d-5afe-4c25-a169-d8541685c53c";
 
     function showNote(text) { note.textContent = text; }
 
@@ -201,6 +202,7 @@
 
       if (!name) { showNote("Bitte geben Sie Ihren Namen ein."); fName.focus(); return; }
       if (!email || !fMail.validity.valid) { showNote("Bitte geben Sie eine gültige E-Mail-Adresse ein."); fMail.focus(); return; }
+      if (!anliegen) { showNote("Bitte wählen Sie ein Anliegen aus."); fAnliegen.focus(); return; }
       if (!nachricht) { showNote("Bitte schreiben Sie eine Nachricht."); fText.focus(); return; }
       if (fBot.checked) return; // Spam
 
@@ -259,6 +261,7 @@
       var nachricht = fText.value.trim();
       if (!name) { showNote("Bitte geben Sie Ihren Namen ein."); fName.focus(); return; }
       if (email && !fMail.validity.valid) { showNote("Bitte geben Sie eine gültige E-Mail-Adresse ein (oder lassen Sie das Feld leer)."); fMail.focus(); return; }
+      if (!fAnliegen.value) { showNote("Bitte wählen Sie ein Anliegen aus."); fAnliegen.focus(); return; }
       if (!nachricht) { showNote("Bitte schreiben Sie eine Nachricht."); fText.focus(); return; }
 
       var zeilen = ["Guten Tag, Anfrage: " + fAnliegen.value, "", nachricht, "", "Viele Grüße", name];
