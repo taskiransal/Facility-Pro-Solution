@@ -1,6 +1,6 @@
 /* Seitenübergänge: Umblättern wie im Buch, in Richtung der Menü-Reihenfolge.
-   - Zielseite RECHTS im Menü (vorwärts): Die neue Seite wird hingeblättert. Sie kommt von rechts und legt sich nach links über die alte Seite.
-   - Zielseite LINKS im Menü (zurück): Die alte Seite wird weggeblättert. Sie klappt nach rechts weg, darunter liegt schon die neue Seite.
+   - Zielseite RECHTS im Menü (vorwärts): Die neue Seite wird hingeblättert. Sie kommt von links und legt sich nach rechts über die alte Seite (Falz links).
+   - Zielseite LINKS im Menü (zurück): Die alte Seite wird weggeblättert. Sie klappt nach links weg, darunter liegt schon die neue Seite (Falz links).
    - Browser mit Seitenwechsel-Übergängen (@view-transition in style.css): Der Browser macht die Animation selbst,
      dieses Skript liefert nur die Richtung (Klasse "pt-r" auf <html> = Zielseite links).
    - Alle anderen Browser: Vorwärts wird die alte Seite abgedunkelt und die neue blättert herein, zurück blättert die alte Seite weg.
