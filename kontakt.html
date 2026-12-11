@@ -48,7 +48,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -207,7 +207,7 @@
       var betreff = "Anfrage: " + anliegen;
 
       // Solange noch kein Access Key eingetragen ist: E-Mail-Programm öffnen
-      if (ACCESS_KEY === "DEIN_ACCESS_KEY") {
+      if (ACCESS_KEY === "98d6ebea-cec2-4e9d-a31c-3169ec46171e") {
         var zeilen = ["Guten Tag,", "", nachricht, "", "Mit freundlichen Grüßen", name, "E-Mail: " + email];
         if (telefon) zeilen.push("Telefon: " + telefon);
         mailtoFallback(betreff, zeilen.join("\r\n"));
@@ -221,7 +221,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
-          access_key: 98d6ebea-cec2-4e9d-a31c-3169ec46171e,
+          access_key: ACCESS_KEY,
           subject: betreff,
           from_name: "Webseite Facility Pro Solution",
           name: name,
@@ -273,7 +273,7 @@
   })();
 </script>
 
-<script src="welcome.js" defer></script>
-<script src="transitions.js" defer></script>
+<script src="welcome.js?v=4" defer></script>
+<script src="transitions.js?v=4" defer></script>
 </body>
 </html>
